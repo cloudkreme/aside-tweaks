@@ -1,4 +1,6 @@
-# <img src="icon48.png" width="30" height="30" alt=""> Tweaks for Aside
+# <img src="extension/icon48.png" width="30" height="30" alt=""> Tweaks for Aside
+
+> **Platform support:** This entire repository has only been tested on Windows. Try other operating systems at your own risk. The Windhawk mod and PowerShell patch are Windows-only.
 
 I missed hitting **Ctrl+T** in Arc and Zen, typing what I wanted, and only opening a tab once I hit Enter. So I tried to bring that back to Aside. If you miss it too, give this a shot.
 
@@ -8,35 +10,43 @@ There's also a floating tab bar, mostly because I wanted something smaller that 
 
 ## Try it
 
-**[Download the ZIP](https://github.com/cloudkreme/tweaks-for-aside/archive/refs/heads/main.zip)** and extract it somewhere you won't delete it. In Aside, go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the folder with `manifest.json` in it.
+**[Download the ZIP](https://github.com/cloudkreme/tweaks-for-aside/archive/refs/heads/main.zip)** and extract it somewhere you won't delete it. In Aside, go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select **`extension/`**, not the repository root. It contains `manifest.json`.
+
+**Updating an existing unpacked install?** Copy the contents of `extension/` into the folder you already loaded, then click **Reload**. Keeping the same path helps preserve your extension ID and preferences.
 
 On a regular website, press **Ctrl+Shift+Y**. Type a search or a URL and hit **Enter** for a new tab, or **Shift+Enter** to stay in the current one. Use the arrow keys to pick an open tab, a page from your history, or a Google suggestion. **Esc** closes the bar. On pages that block extensions, try clicking the toolbar icon instead.
 
 **Alt+Shift+S** toggles the floating tabs. Right-click the extension icon and open **Options** to change the size, colors, tab order, or which buttons show up. There's a JSON editor in there too.
 
-![Tab settings in Tweaks for Aside](settings.jpg)
+![Tab settings in Tweaks for Aside](extension/settings.jpg)
 
-## Getting Ctrl+T back
+## Optional Windows tweaks
+
+[One Windhawk mod](./windhawk/tweaks-for-aside.wh.cpp) handles both shortcuts and native fonts on Windows x64. Disable the old **Aside Command Bar** and **Aside UI Font** mods first. Their settings don't migrate automatically.
+
+In [Windhawk](https://windhawk.net/), choose **Create a new mod**, replace the template with the linked file, then compile and enable it. Install it only once. **Redirect Ctrl+T** defaults to on and **Replace the native UI font** defaults to off. For font-only use, switch the first off and the second on.
+
+### Getting Ctrl+T back
 
 Try assigning **Ctrl+T** to **Tweaks for Aside → Open command bar** at `chrome://extensions/shortcuts`. If it works, you're done. Aside's own **Search tabs** is a different command and won't do a web search when you hit Enter.
 
 If Aside keeps opening a blank tab, here's what to do on **64-bit Windows (x64)**:
 
 1. Assign **Ctrl+.** (Ctrl and the period key) to **Open command bar** instead. Try it on a website first. Make sure **Search tabs** isn't using either shortcut.
-2. Open [aside-palette.wh.cpp](./aside-palette.wh.cpp) and copy the whole file. In [Windhawk](https://windhawk.net/), choose **Create a new mod**, replace the template, compile and enable it.
+2. Enable **Redirect Ctrl+T** in the combined mod and set **Target shortcut** to **Ctrl+.**.
 3. **Left Ctrl+T** now sends **Ctrl+.**. **Right Ctrl+T** still opens a blank tab by default. If you use a different shortcut, it needs to match the target in the mod's settings.
 
-## Changing the font
+### Changing the font
 
 For the command bar and floating tabs, go to **Options → Appearance → Font**. That's all you need.
 
-For Aside's own Windows menus and tabs, I included a second optional Windhawk mod: [aside-inter.wh.cpp](./aside-inter.wh.cpp). Install [Inter](https://rsms.me/inter/) or pick another font you already have. Create a **separate** mod in Windhawk the same way as above. Set **Installed font family** to the exact Windows family name, save, then fully quit and reopen Aside. No need to recompile when you change fonts.
+For native menus and tabs, install [Inter](https://rsms.me/inter/) or choose an installed font. Enable **Replace the native UI font** in the same mod, enter the exact **Installed font family**, save, and fully restart Aside. A missing font won't disable the shortcut.
 
-It replaces Segoe UI in parts of Aside's native interface, not websites or the entire AI chat. Both mods are optional and run inside Aside on Windows x64. To undo either one, disable it in Windhawk and restart Aside. Removing the extension alone won't disable the mods.
+This changes parts of the native UI, not websites or the whole AI chat. To undo both tweaks, disable the mod and restart Aside. Removing the extension doesn't disable Windhawk.
 
-### Inter in Settings (experimental, Windows only)
+## Inter in Settings (experimental, Windows only)
 
-If menus use Inter but `chrome://settings` still shows Tahoma, [Aside-Inter.ps1](./Aside-Inter.ps1) changes the font list used by Settings and other internal pages that share it. This is a separate PowerShell script, not a Windhawk mod. The extension never runs it.
+If menus use Inter but `chrome://settings` still shows Tahoma, [Aside-Inter.ps1](./scripts/Aside-Inter.ps1) changes the font list used by Settings and other internal pages that share it. This is a separate PowerShell script, not a Windhawk mod. The extension never runs it.
 
 **Only for Aside 2.0.2653.51, English (US), installed under `C:\Program Files\Aside`.** It modifies the installed `en-US.pak` for everyone using that installation. It checks the original file's SHA-256 and saves a backup beside it. Install and undo were tested on a copy, not verified on a live installation. Updates may overwrite the change. Don't force it onto another build.
 
