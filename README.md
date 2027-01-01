@@ -1,45 +1,46 @@
-# <img src="icon48.png" width="30" alt=""> Tweaks for Aside
+# <img src="icon48.png" width="30" height="30" alt=""> Tweaks for Aside
 
-Unofficial Chromium extension for Aside. Inter typography, a searchable command bar, and a floating tab rail. No build step. No changes to the Aside installation.
+A command bar, floating tab rail, and 61 settings for the Aside browser. Search your tabs, history, or the web without opening a blank tab first.
 
-![Tab behavior settings](settings.jpg)
+> [!WARNING]
+> I made this for myself. It's entirely vibecoded, and **I won't be maintaining it**. Don't expect updates, support, security patches, or fixes when Aside changes. It's unofficial, comes with no warranty, and has access to your tabs and browsing history. Review the code and permissions before installing. **Use at your own risk.**
 
-## Install or update
+## Install
 
-- **Existing Aside Deck users:** keep your old unpacked folder. Copy the new extension files directly into it, replacing the matching files. In chrome://extensions click **Reload**, then refresh open pages. Keeping the folder preserves the extension ID and saved settings. In Options, choose **Aside** from Presets and save to apply the new look to an older setup. Keep any existing Windhawk keyboard mapping.
-- **Fresh install:** choose Code > Download ZIP, extract it, then open chrome://extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json. Do not install two copies.
-- **Easy updates:** clone this repository once using GitHub Desktop or the command below and load that checkout directly. To update, review the changes, pull and click Reload. Unpacked extensions do not auto-update from GitHub. Moving an existing installation to a different folder may change its ID. Export settings under Data & access first.
+**[Download Tweaks for Aside (.zip)](https://github.com/cloudkreme/tweaks-for-aside/archive/refs/heads/main.zip)** · No Git, terminal, or build tools required.
 
-~~~sh
-git clone https://github.com/cloudkreme/tweaks-for-aside.git
-cd tweaks-for-aside
-# Later, to update:
-git pull --ff-only
-~~~
+1. Extract the ZIP somewhere permanent. Keep the extracted folder there while the extension is installed.
+2. Open `chrome://extensions` in Aside and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the extracted `tweaks-for-aside-main` folder containing `manifest.json`. Don't select the ZIP itself.
 
-## Controls
+On a regular website, press **Ctrl+Shift+Y** to try it. To uninstall, open `chrome://extensions`, click **Remove**, then refresh open tabs.
 
-| Action | Default |
+![Tweaks for Aside settings showing tab placement, sorting, and tab controls](settings.jpg)
+
+## Using Tweaks
+
+| Action | Shortcut |
 | --- | --- |
-| Command bar on ordinary websites | Ctrl+Shift+Y |
-| Floating rail | Alt+Shift+S |
-| Previous tab or copy URL | Assign in chrome://extensions/shortcuts |
-| Toolbar button | Compact popup |
-| Options | Right-click extension > Options |
+| Open the command bar | Ctrl+Shift+Y |
+| Toggle floating tabs | Alt+Shift+S |
+| Open a search or URL in a new tab | Enter |
+| Open in the current tab | Shift+Enter |
+| Select a result or complete a Google suggestion | Arrow keys or Tab |
+| Dismiss | Esc |
 
-On protected pages the shortcut attempts the toolbar popup instead. If it does not appear, click the icon. Browser-reserved shortcuts such as Ctrl+T may need a separate OS mapping. Bind to **Open command bar**, not Aside's Search tabs.
+Right-click the extension icon and choose **Options** to adjust the layout, colors, tab order, and search sources. Use **Advanced JSON** for text settings or **Data & access** to back up your preferences. Only import settings you trust.
 
-- Enter opens a new search or URL. Shift+Enter uses the current tab. Arrow keys select results; Tab completes a Google suggestion. Esc dismisses. Aliases include gh, yt and r.
-- Choose where tabs created by Tweaks appear, reuse matching URLs, or sort the displayed list by recency or title. In browser order the move buttons move actual unpinned tabs. The rail is an overlay, not a modification of Aside's native tab strip or AI chat.
-- Use the visual controls or Advanced JSON. Changes apply on Save when you reopen Tweaks. Import/export under Data & access. Only import trusted search templates. The system style follows your OS; install Inter locally or use the system fallback.
+Change shortcuts or assign **Previous tab** and **Copy URL** at `chrome://extensions/shortcuts`. Some shortcuts, including Ctrl+T, may be reserved. On protected pages, click the toolbar icon for the compact popup. The floating rail overlays websites; it doesn't replace Aside's native sidebar or AI chat.
 
-## Privacy and permissions
+## Privacy
 
-Local extension storage holds preferences. Tabs, history and favicon permissions support tab controls, local suggestions and icons. History is searched locally, not uploaded to Google. Google autocomplete is **on by default** and sends partial queries to suggestqueries.google.com without cookies. Turn it off under Search sources. Search providers receive queries you submit. Private windows skip remote suggestions, history results and favicon lookup. ActiveTab and scripting display the interface on the current page. Optional edge hover requires ongoing site access; reload pages after permission changes. Web overlays are not trusted browser chrome: avoid sensitive input. No analytics or remote executable code.
+- **Local:** Preferences are stored in the browser. Tab, history, and favicon access powers local results and site icons. The extension doesn't send your history list to Google.
+- **Google autocomplete is on by default.** Partial searches go to `suggestqueries.google.com` without cookies. Disable it in **Options > Search sources**. Your chosen search provider receives submitted queries.
+- **Page access:** Active tab and scripting permissions display the overlay. Optional edge hover needs ongoing website access. Avoid typing sensitive information into page overlays.
 
-## Development
+## Contributors
 
-Edit config.js for defaults, options.html and options.js for preferences, deck.js for the overlays and worker.js for browser actions. Bump the manifest and displayed version, test in an unpacked profile, commit and tag a release. The repository root is the installable extension. GitHub source ZIPs require no compilation.
+- [cloudkreme](https://github.com/cloudkreme) · Project direction, design decisions, and testing.
+- ChatGPT via Aside · AI contributor to implementation, testing, and documentation.
 
-### 0.6.0
-Renamed from Aside Deck. Four icon sizes, Aside-inspired theme, searchable settings, 61 preferences, presets, import/export, placement and duplicate controls, tab actions and two assignable commands. Experimental: not affiliated with Aside.
+Independent project. Not affiliated with or endorsed by Aside.
