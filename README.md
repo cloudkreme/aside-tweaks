@@ -56,22 +56,17 @@ If Aside still opens a blank tab, assign **Ctrl+.** to **Open command bar** inst
 
 ## Windhawk (optional)
 
-The [combined mod](./windhawk/tweaks-for-aside.wh.cpp) handles shortcuts and native fonts independently on x64. If you used **Aside Command Bar** or **Aside UI Font**, disable those mods first. Their settings don't transfer automatically.
+The [combined mod](./windhawk/tweaks-for-aside.wh.cpp) handles shortcuts, native fonts, and hiding Aside Vault independently on x64. If you used **Aside Command Bar** or **Aside UI Font**, disable those mods first. Their settings don't transfer automatically.
 
 In [Windhawk](https://windhawk.net/), choose **Create a new mod**, replace the template with the entire linked file, then compile and enable it once.
 
 - **Redirect Ctrl+T** (on by default): Left Ctrl+T sends **Ctrl+.** and Right Ctrl+T opens a normal new tab. If you chose another shortcut, match it under **Target shortcut**. Turn this off if you only want the font change.
 - **Replace the native UI font** (off by default): Install [Inter](https://rsms.me/inter/) or use another installed font. Enable this option, set **Installed font family** to the exact family name, save, and fully restart Aside. This affects native menus and tabs, not websites or the entire AI chat.
+- **Hide Aside Vault in the Extensions menu** (off by default): Removes the Vault row with no gap, without removing or disabling Vault. Save, then reopen the menu. Tested as a standalone patch on Aside 2.0.2653.51. If an update changes the code it looks for, it should log `Menu check not found` and do nothing. Turn it off if Aside misbehaves after an update.
 
-To undo both changes, disable the mod and restart Aside. Removing the extension doesn't disable Windhawk.
+If you added the separate Hide Aside Vault mod, disable it first.
 
-### Hide Aside Vault from the Extensions menu
-
-[This separate mod](./windhawk/hide-aside-vault.wh.cpp) removes the **Aside Vault** row from the Extensions menu, with no gap left behind. Aside's menu already skips its own Ask Aside agent, and the mod makes that same check skip Vault. It doesn't remove or disable Vault, and it leaves your other extensions alone.
-
-Add it in Windhawk as a new mod, the same way as above, then reopen the Extensions menu. Turn it off to bring the row back.
-
-The method was tested on Aside 2.0.2653.51 (x64). It searches for the check instead of using a fixed address. If an update changes that code, the mod should log `Menu check not found` and do nothing. Turn it off if Aside misbehaves after an update.
+To undo these changes, disable the mod and restart Aside. Removing the extension doesn't disable Windhawk.
 
 ## Inter in Settings (Experimental)
 

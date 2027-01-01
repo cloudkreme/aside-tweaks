@@ -1,8 +1,8 @@
 // ==WindhawkMod==
 // @id              tweaks-for-aside
 // @name            Tweaks for Aside
-// @description     Redirect Ctrl+T to the command bar and optionally change the native UI font.
-// @version         1.0.0
+// @description     Redirect Ctrl+T to the command bar optionally change the native UI font, and hide Aside Vault.
+// @version         1.1.0
 // @author          cloudkreme
 // @include         Aside.exe
 // @architecture    x86-64
@@ -15,6 +15,8 @@
 Disable the old Aside Command Bar and Aside UI Font mods before enabling this one.
 Assign Ctrl+. to Open command bar at chrome://extensions/shortcuts, or change the target below.
 Turn off Redirect Ctrl+T for font-only use. Font changes require a full Aside restart.
+Hide Aside Vault removes its row from the Extensions menu without removing or disabling it.
+Disable the standalone Hide Aside Vault mod if you use this setting.
 Only the main browser process is targeted. Website fonts are not configured here.
 */
 // ==/WindhawkModReadme==
@@ -43,6 +45,9 @@ Only the main browser process is targeted. Website fonts are not configured here
 - family: Inter
   $name: Installed font family
   $description: Use the exact Windows family name (up to 31 characters). Fully restart Aside after saving.
+- hideVault: false
+  $name: Hide Aside Vault in the Extensions menu
+  $description: Vault stays installed. Reopen the menu after saving.
 */
 // ==/WindhawkModSettings==
 #include <windows.h>
@@ -50,6 +55,8 @@ Only the main browser process is targeted. Website fonts are not configured here
 #include <shellapi.h>
 #include <stddef.h>
 #include <wchar.h>
+#include <string.h>
+#include <initializer_list>
 
 namespace {
 wchar_t familyName[LF_FACESIZE] = L"Inter";
@@ -319,6 +326,167 @@ BOOL WINAPI Get(MSG* m, HWND h, UINT a, UINT b){
 }
 }
 
+// Hide Aside Vault: Aside's Extensions menu already skips its own agent. Make that check skip Vault too.
+namespace vault {
+// CORE-BEGIN
+static const char kVaultId[] = "clcdgiameigmljcbkkcbjiljinmfkncl";
+static const char kAgentId[] = "fjdhphbdlfjogobdofoaagnlnkoibdge";  // Aside already hides this one.
+
+// The menu's loop over extension IDs, at its "is this a hidden ID?" check:
+//   cmp r8, 20h; jne keep; movdqu xmm0, [agentId]; movdqu xmm1, [rdx]
+// r8 = ID length, rdx = ID text.
+static const BYTE kSite[] = {0x49, 0x83, 0xF8, 0x20, 0x75, 0x31, 0xF3, 0x0F, 0x6F, 0x05};
+static const BYTE kSiteTail[] = {0xF3, 0x0F, 0x6F, 0x0A};  // follows the 4-byte address
+constexpr int kSkipJumpFromSite = 0x35;  // Aside's own "je skip" for the agent
+
+constexpr int kKeepFromSite = 0x37;
+
+// Where Aside's own check goes to skip a row, read from its jump. Null if it isn't there.
+static const BYTE* SkipTarget(const BYTE* site) {
+    const BYTE* jump = site + kSkipJumpFromSite;
+    if (jump[0] != 0x74) return nullptr;  // je rel8
+    return jump + 2 + (signed char)jump[1];
+}
+
+static BYTE* Emit(BYTE* p, const void* bytes, size_t n) {
+    memcpy(p, bytes, n);
+    return p + n;
+}
+
+static BYTE* EmitJump(BYTE* p, BYTE condition, const BYTE* to) {  // 0 = jmp, 0x85 = jne
+    if (condition) {
+        *p++ = 0x0F;
+        *p++ = condition;
+    } else {
+        *p++ = 0xE9;
+    }
+    INT32 rel = (INT32)(to - (p + 4));
+    return Emit(p, &rel, 4);
+}
+
+// Adds "skip if the ID is Vault's" in front of Aside's own check. Only r10 and flags change.
+static void BuildStub(BYTE* stub, const BYTE* site) {
+    static const BYTE cmpLen[] = {0x49, 0x83, 0xF8, 0x20};
+    BYTE* p = Emit(stub, cmpLen, 4);
+    p = EmitJump(p, 0x85, site + kKeepFromSite);
+    BYTE* notVault[4];
+    for (int i = 0; i < 4; i++) {
+        static const BYTE mov[] = {0x49, 0xBA};  // mov r10, imm64
+        p = Emit(p, mov, 2);
+        p = Emit(p, kVaultId + 8 * i, 8);
+        const BYTE cmp[] = {0x4C, 0x39, 0x52, (BYTE)(8 * i)};  // cmp [rdx+8i], r10
+        p = Emit(p, cmp, 4);
+        *p++ = 0x75;  // jne notVault
+        notVault[i] = p++;
+    }
+    p = EmitJump(p, 0, SkipTarget(site));
+    for (BYTE* fix : notVault) *fix = (BYTE)(p - (fix + 1));
+    EmitJump(p, 0, site + 6);  // on to Aside's own check
+}
+
+static void BuildSitePatch(BYTE (&patch)[6], const BYTE* site, const BYTE* stub) {
+    EmitJump(patch, 0, site);  // placeholder opcode
+    INT32 rel = (INT32)(stub - (site + 5));
+    memcpy(patch + 1, &rel, 4);
+    patch[5] = 0x90;
+}
+// CORE-END
+
+
+BYTE* site = nullptr;
+BYTE* stubMemory = nullptr;
+BYTE original[6];
+bool wanted = false;
+SRWLOCK lock = SRWLOCK_INIT;
+
+// The one place in Aside.dll that matches the check, or null.
+static BYTE* FindSite(BYTE* base) {
+    auto nt = (IMAGE_NT_HEADERS64*)(base + ((IMAGE_DOS_HEADER*)base)->e_lfanew);
+    IMAGE_SECTION_HEADER* s = IMAGE_FIRST_SECTION(nt);
+    BYTE* found = nullptr;
+    for (int i = 0; i < nt->FileHeader.NumberOfSections; i++, s++) {
+        if (strncmp((const char*)s->Name, ".text", 8)) continue;
+        BYTE* p = base + s->VirtualAddress;
+        BYTE* end = p + s->Misc.VirtualSize - 64;
+        for (; p < end && (p = (BYTE*)memchr(p, kSite[0], end - p)); p++) {
+            if (memcmp(p, kSite, sizeof kSite) || memcmp(p + 14, kSiteTail, sizeof kSiteTail)) continue;
+            // The address in the movdqu must point at the agent's ID.
+            const BYTE* id = p + 14 + *(const INT32*)(p + 10);
+            if (id < base || id + 16 > base + nt->OptionalHeader.SizeOfImage || memcmp(id, kAgentId, 16)) continue;
+            if (!SkipTarget(p) || SkipTarget(p) >= p) continue;  // skipping goes back up the loop
+            if (found) return nullptr;
+            found = p;
+        }
+    }
+    return found;
+}
+
+static BYTE* AllocNear(const BYTE* site) {
+    SYSTEM_INFO info;
+    GetSystemInfo(&info);
+    ULONG_PTR step = info.dwAllocationGranularity;
+    ULONG_PTR at = (ULONG_PTR)site & ~(step - 1);
+    for (ULONG_PTR distance = step; distance < 0x70000000; distance += step) {
+        for (ULONG_PTR address : {at - distance, at + distance}) {
+            void* p = VirtualAlloc((void*)address, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+            if (p) return (BYTE*)p;
+        }
+    }
+    return nullptr;
+}
+
+static bool WriteCode(BYTE* to, const BYTE* from, size_t n) {
+    DWORD old;
+    if (!VirtualProtect(to, n, PAGE_EXECUTE_READWRITE, &old)) return false;
+    memcpy(to, from, n);
+    VirtualProtect(to, n, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), to, n);
+    return true;
+}
+
+// Patches or restores to match the setting. Safe to call repeatedly.
+void Apply(bool enable) {
+    AcquireSRWLockExclusive(&lock);
+    wanted = enable;
+    BYTE* base = (BYTE*)GetModuleHandleW(L"Aside.dll");
+    if (!enable && site) {
+        if (WriteCode(site, original, 6)) site = nullptr;
+    } else if (enable && !site && base) {
+        BYTE* found = FindSite(base);
+        // The stub is kept once made, in case a thread is still inside it.
+        if (found && !stubMemory) {
+            BYTE* memory = AllocNear(found);
+            DWORD old;
+            if (memory) {
+                BuildStub(memory, found);
+                if (VirtualProtect(memory, 0x1000, PAGE_EXECUTE_READ, &old)) stubMemory = memory;
+            }
+        }
+        if (!found) {
+            Wh_Log(L"Hide Vault: Menu check not found, doing nothing");
+        } else if (stubMemory) {
+            BYTE patch[6];
+            BuildSitePatch(patch, found, stubMemory);
+            memcpy(original, found, 6);
+            if (WriteCode(found, patch, 6)) {
+                site = found;
+                Wh_Log(L"Hide Vault: patched. Reopen the Extensions menu");
+            }
+        }
+    }
+    ReleaseSRWLockExclusive(&lock);
+}
+
+decltype(&LoadLibraryExW) originalLoad = nullptr;
+HMODULE WINAPI OnLoad(LPCWSTR name, HANDLE file, DWORD flags) {
+    HMODULE module = originalLoad(name, file, flags);
+    DWORD error = GetLastError();
+    if (module && wanted && !site && GetModuleHandleW(L"Aside.dll") == module) Apply(true);
+    SetLastError(error);
+    return module;
+}
+} // namespace vault
+
 BOOL Wh_ModInit() {
     if (!BrowserOnly()) return FALSE;
     ReadSettings();
@@ -327,7 +495,20 @@ BOOL Wh_ModInit() {
     bool p = Wh_SetFunctionHook((void*)PeekMessageW, (void*)Peek, (void**)&oldPeek);
     bool g = Wh_SetFunctionHook((void*)GetMessageW, (void*)Get, (void**)&oldGet);
     if (!p && !g) Wh_Log(L"Tweaks for Aside: keyboard hooks unavailable");
-    return p || g || fontReady;
+    bool hideVault = Wh_GetIntSetting(L"hideVault");
+    if (GetModuleHandleW(L"Aside.dll")) {
+        vault::Apply(hideVault);
+    } else {
+        vault::wanted = hideVault;
+        void* load = (void*)GetProcAddress(GetModuleHandleW(L"kernelbase.dll"), "LoadLibraryExW");
+        Wh_SetFunctionHook(load, (void*)vault::OnLoad, (void**)&vault::originalLoad);
+    }
+    return p || g || fontReady || hideVault;
 }
 
-void Wh_ModSettingsChanged() { ReadSettings(); }
+void Wh_ModSettingsChanged() {
+    ReadSettings();
+    vault::Apply(Wh_GetIntSetting(L"hideVault"));
+}
+
+void Wh_ModUninit() { vault::Apply(false); }
