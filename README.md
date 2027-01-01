@@ -38,9 +38,4 @@ Change shortcuts or assign **Previous tab** and **Copy URL** at `chrome://extens
 - **Google autocomplete is on by default.** Partial searches go to `suggestqueries.google.com` without cookies. Disable it in **Options > Search sources**. Your chosen search provider receives submitted queries.
 - **Page access:** Active tab and scripting permissions display the overlay. Optional edge hover needs ongoing website access. Avoid typing sensitive information into page overlays.
 
-## Contributors
-
-- [cloudkreme](https://github.com/cloudkreme) · Project direction, design decisions, and testing.
-- ChatGPT via Aside · AI contributor to implementation, testing, and documentation.
-
 Independent project. Not affiliated with or endorsed by Aside.
