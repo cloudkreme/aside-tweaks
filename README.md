@@ -45,7 +45,7 @@ In [Windhawk](https://windhawk.net/), choose **Create a new mod**, replace the t
 | Redirect Ctrl+T | On | Right Ctrl+T still opens a normal new tab |
 | Alt-click opens Peek | On | Replaces Alt-click download |
 | Interface size | 100% | Below 100 also shrinks web pages. At 90, set page zoom to 110% to compensate |
-| Fix left-edge hover | On | Below 100%, Aside's tab bar autohide stops working. This restores it. Aside must be focused on some setups |
+| Fix left-edge hover | On | Below 100%, Aside's tab bar autohide stops working. This restores it. Only works while Aside is focused |
 | Closing the last window quits completely | Off | Asks first, after the window closes. Stops agent tasks and downloads |
 | Animation length | 40% | Lower is faster. 100 is normal |
 | Remove the taskbar gap | On | For auto-hide taskbars |
