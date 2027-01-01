@@ -1,19 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Tweaks for Aside",
-  "version": "0.7.0",
-  "description": "Unofficial tweaks for Aside. Search, float a tab rail, and choose where new tabs open. Customize typography, colors and controls.",
+  "version": "0.12.0",
+  "description": "Unofficial tweaks for Aside. A command bar for search and open tabs, with configurable typography, colors and tab placement.",
   "permissions": [
     "activeTab",
     "scripting",
     "storage",
     "tabs",
     "history",
-    "favicon"
-  ],
-  "optional_host_permissions": [
-    "https://*/*",
-    "http://*/*"
+    "favicon",
+    "notifications"
   ],
   "background": {
     "service_worker": "worker.js"
@@ -21,7 +18,6 @@
   "options_page": "options.html",
   "action": {
     "default_title": "Tweaks for Aside",
-    "default_popup": "fallback.html",
     "default_icon": {
       "16": "icon16.png",
       "32": "icon32.png",
@@ -32,15 +28,9 @@
   "commands": {
     "palette": {
       "suggested_key": {
-        "default": "Ctrl+Shift+Y"
+        "default": "Ctrl+Period"
       },
       "description": "Open command bar"
-    },
-    "rail": {
-      "suggested_key": {
-        "default": "Alt+Shift+S"
-      },
-      "description": "Toggle floating tabs"
     },
     "previousTab": {
       "description": "Switch to the last active tab"

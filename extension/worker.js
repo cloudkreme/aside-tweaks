@@ -1,10 +1,26 @@
 importScripts('config.js');
-const hosts=['https://*/*','http://*/*'];
-async function syncEdge(){const allowed=await chrome.permissions.contains({origins:hosts});const exists=(await chrome.scripting.getRegisteredContentScripts({ids:['edge']})).length;if(allowed&&!exists)await chrome.scripting.registerContentScripts([{id:'edge',matches:hosts,js:['config.js','deck.js'],runAt:'document_idle'}]);if(!allowed&&exists)await chrome.scripting.unregisterContentScripts({ids:['edge']});await chrome.storage.local.set({edge:allowed});}
-for(const event of [chrome.runtime.onInstalled,chrome.runtime.onStartup,chrome.permissions.onAdded,chrome.permissions.onRemoved])event.addListener(()=>syncEdge());
-async function launch(mode,tab){if(!tab)[tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(!tab)return;
-try{await chrome.scripting.executeScript({target:{tabId:tab.id},files:['config.js','deck.js']});await chrome.tabs.sendMessage(tab.id,{mode},{frameId:0});}
-catch{try{await chrome.action.openPopup({windowId:tab.windowId})}catch{await chrome.action.setTitle({tabId:tab.id,title:'Click to open Tweaks for Aside here'})}}}
+// 0.8.0 removed edge hover: drop the content script older versions registered.
+chrome.runtime.onInstalled.addListener(async()=>{try{await chrome.scripting.unregisterContentScripts({ids:['edge']})}catch{}await chrome.storage.local.remove('edge')});
+const floating=chrome.runtime.getURL('fallback.html')+'?source=';
+// Aside's own pages do not allow extensions to draw on them: open a normal new tab and say why.
+async function unavailable(tab){
+ await chrome.tabs.create({windowId:tab.windowId});
+ if(/^(aside|chrome):\/\/(newtab|new-tab-page)/i.test(tab.url||''))return;
+ await chrome.notifications.clear('unsupported');
+ await chrome.notifications.create('unsupported',{type:'basic',title:'Tweaks for Aside',message:"Can't open here. Opened a new tab.",iconUrl:chrome.runtime.getURL('icon128.png'),silent:true});
+ setTimeout(()=>chrome.notifications.clear('unsupported').catch(()=>{}),4000);
+}
+async function originTab(s){
+ if(s.url?.startsWith(floating)){
+  const a=new URL(s.url).searchParams,t=await chrome.tabs.get(Number(a.get('source')));
+  if(t.windowId===Number(a.get('win'))&&t.active&&!t.incognito)return t;
+  return;
+ }
+ return s.url===chrome.runtime.getURL('fallback.html')?(await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0]:s.tab;
+}
+async function launch(tab){if(!tab)[tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(!tab)return;
+try{await chrome.scripting.executeScript({target:{tabId:tab.id},files:['config.js','deck.js']});await chrome.tabs.sendMessage(tab.id,{mode:'palette'},{frameId:0});}
+catch{return unavailable(tab)}}
 async function previous(tab){
  const a=(await chrome.tabs.query({windowId:tab.windowId})).filter(t=>t.id!==tab.id).sort((a,b)=>b.lastAccessed-a.lastAccessed)[0];
  if(a)await chrome.tabs.update(a.id,{active:true});
@@ -13,11 +29,10 @@ chrome.commands.onCommand.addListener(async(m,t)=>{
  if(!t)[t]=await chrome.tabs.query({lastFocusedWindow:true,active:true});if(!t)return;
  if(m==='previousTab')return previous(t);
  if(m==='copyPage'){try{await chrome.scripting.executeScript({target:{tabId:t.id},func:()=>navigator.clipboard.writeText(location.href)})}catch{}return}
- if(['palette','rail'].includes(m))return launch(m,t);
+ if(m==='palette')return launch(t);
 });
 chrome.runtime.onMessage.addListener((m,s,reply)=>{if(s.id!==chrome.runtime.id)return; (async()=>{
-const popup=s.url===chrome.runtime.getURL('fallback.html');
-const tab=popup?(await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0]:s.tab;
+const tab=await originTab(s);
 if(!tab)return;
 const win=tab.windowId,id=tab.id;
 if(m.op==='history'){
@@ -44,14 +59,13 @@ if(m.op==='suggest'){
 }
 
 const list=await chrome.tabs.query({windowId:win});if(!list.some(t=>t.id===id))return;
-if(m.op==='list')return list.map(t=>({id:t.id,last:t.lastAccessed||0,title:t.title,url:t.url,active:t.id===id,pin:t.pinned,sound:t.audible,mute:t.mutedInfo?.muted}));
+if(m.op==='list')return list.map(t=>({id:t.id,last:t.lastAccessed||0,title:t.title,url:t.url,active:t.id===id}));
 if(m.op==='settings')return chrome.runtime.openOptionsPage();
-if(m.op==='previous')return previous(tab);
 if(m.op==='open'||m.op==='blank'){
  const cfg=(await chrome.storage.local.get('prefs')).prefs||{};
  const create={windowId:win};
  if(m.op==='open'){
-   const url=new URL(m.url);if(!['http:','https:'].includes(url.protocol))throw Error('Web links only');
+   const url=new URL(m.url);if(!['http:','https:','chrome:','chrome-extension:','about:'].includes(url.protocol))throw Error('Unsupported link');
    if(m.here)return chrome.tabs.update(id,{url:url.href});
    const same=cfg.matchOpenTabs&&list.find(t=>t.url===url.href);if(same)return chrome.tabs.update(same.id,{active:true});
    create.url=url.href;
@@ -62,5 +76,17 @@ if(m.op==='open'||m.op==='blank'){
  return chrome.tabs.create(create);
 }
 const t=list.find(t=>t.id===m.id);if(!t)return;
-switch(m.op){case 'duplicate':return chrome.tabs.duplicate(t.id);case 'move':return chrome.tabs.move(t.id,{index:Math.min(list.length-1,Math.max(list.filter(x=>x.pinned).length,t.index+(m.delta===-1?-1:1)))});case 'switch':await chrome.tabs.update(t.id,{active:true});return chrome.windows.update(win,{focused:true});case 'mute':return chrome.tabs.update(t.id,{muted:!t.mutedInfo?.muted});case 'pin':return chrome.tabs.update(t.id,{pinned:!t.pinned});case 'close':return chrome.tabs.remove(t.id);case 'back':return chrome.tabs.goBack(t.id);case 'forward':return chrome.tabs.goForward(t.id);case 'reload':return chrome.tabs.reload(t.id);}
+if(m.op==='switch'){await chrome.tabs.update(t.id,{active:true});return chrome.windows.update(win,{focused:true})}
 })().then(v=>reply(['list','suggest','icon','history'].includes(m.op)?v:true),e=>reply({error:e.message}));return true;});
+// Browsers may skip a suggested shortcut (already taken, even by a disabled copy). Extensions cannot
+// assign one themselves, so show the shortcuts page once when the command bar has none.
+chrome.runtime.onInstalled.addListener(async({reason})=>{
+ if(reason!=='install')return;
+ const palette=(await chrome.commands.getAll()).find(c=>c.name==='palette');
+ if(!palette?.shortcut)await chrome.tabs.create({url:'chrome://extensions/shortcuts'});
+});
+
+// The toolbar icon opens Options.
+chrome.action.onClicked.addListener(()=>chrome.runtime.openOptionsPage());
+// 0.9.0 lowered the default result count; move installs still on the old default.
+chrome.runtime.onInstalled.addListener(async()=>{const {prefs}=await chrome.storage.local.get('prefs');if(prefs?.results===9)await chrome.storage.local.set({prefs:{...prefs,results:5}})});
