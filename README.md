@@ -6,14 +6,32 @@ I missed how **Ctrl+T** worked in Arc and Zen. I wanted to type first and open a
 
 ## Install the extension
 
-1. [Download the ZIP](https://github.com/cloudkreme/tweaks-for-aside/archive/refs/heads/main.zip) and extract it somewhere permanent.
+1. [Download the full release](https://github.com/cloudkreme/tweaks-for-aside/releases/latest/download/Tweaks-for-Aside-Full.zip) and extract it somewhere permanent. It includes the extension, updater, and optional Windows tools. See [all release downloads](https://github.com/cloudkreme/tweaks-for-aside/releases/latest) for individual files.
 2. Open `chrome://extensions` in Aside and turn on **Developer mode**.
 3. Click **Load unpacked** and select the **`extension`** folder inside the extracted project, not the project folder itself.
 4. On a regular website, press **Ctrl+Shift+Y** and type a search or URL. If the page blocks extensions, try the toolbar icon.
 
 That's all you need for the command bar and floating tabs. Windhawk and the Settings patch are optional.
 
-**Updating?** Copy the contents of `extension/` into the folder you originally loaded, then click **Reload**. Keeping the same path helps preserve your extension ID and preferences.
+## Update the extension
+
+**Extension only:** [Download the smaller ZIP](https://github.com/cloudkreme/tweaks-for-aside/releases/latest/download/Tweaks-for-Aside.zip), extract it into a permanent folder, and load that folder directly. The updater is [available separately](https://github.com/cloudkreme/tweaks-for-aside/releases/latest/download/Update-Aside.ps1).
+
+**First time upgrading from an older copy?** Download the full release above. Copy the contents of `extension/` into your existing unpacked folder, then click **Reload** at `chrome://extensions`. Keep the same folder to preserve the extension ID and preferences. Keep the new `scripts/` folder too.
+
+In **Options → Data & access**, click **Check for updates**. This contacts GitHub only on request. It checks stable [Releases](https://github.com/cloudkreme/tweaks-for-aside/releases), not commits on main. If the check fails, open the Releases page directly.
+
+To install a newer release, open PowerShell in the extracted project folder and run [the updater](scripts/Update-Aside.ps1):
+
+~~~powershell
+.\scripts\Update-Aside.ps1
+~~~
+
+It targets the adjacent `extension/` folder. For a different install, add `-ExtensionPath "C:\path\to\extension"`. Add `-CheckOnly` to check without installing. Review the version and destination before typing **YES**. No administrator access required.
+
+The updater checks the ZIP against GitHub's SHA-256 digest, backs up the files beside the extension folder, and replaces the extension in place. This overwrites local code edits. Click **Reload** at `chrome://extensions` and refresh open tabs. To roll back, copy the backup contents over the same folder and reload. Windhawk and the Settings patch are never updated by this script.
+
+**Release format:** A stable `vX.Y.Z` tag with a `Tweaks-for-Aside.zip` asset containing the 12 extension files at the ZIP root, including the matching manifest. GitHub's automatic source archives aren't update packages.
 
 ## Everyday shortcuts
 

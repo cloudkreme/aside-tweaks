@@ -29,3 +29,26 @@ $('#export').onclick=()=>{if(!sync())return;const a=document.createElement('a');
 const refresh=async()=>$('#edge').textContent=(await chrome.permissions.contains({origins:hosts})?'Disable':'Enable')+' edge hover';
 $('#edge').onclick=async()=>{try{if($('#edge').textContent.startsWith('Enable'))await chrome.permissions.request({origins:hosts});else await chrome.permissions.remove({origins:hosts});await refresh();msg('Reload your pages.')}catch(e){msg(e.message)}};
 load();refresh();
+
+// Manual only. GitHub's public API allows cross-origin requests without extra host permissions.
+const updateButton = document.getElementById('checkRelease');
+const updateStatus = document.getElementById('releaseStatus');
+const installedVersion = chrome.runtime.getManifest().version;
+document.getElementById('installedVersion').textContent = installedVersion;
+updateButton.onclick = async () => {
+  updateButton.disabled = true;
+  updateStatus.textContent = 'Checking GitHub…';
+  try {
+    const response = await fetch('https://api.github.com/repos/cloudkreme/tweaks-for-aside/releases/latest', {
+      credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000)
+    });
+    if (response.status === 404) { updateStatus.textContent = 'No stable release published yet.'; return; }
+    if (!response.ok) throw Error();
+    const {tag_name: tag} = await response.json();
+    if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw Error();
+    const current = installedVersion.split('.').map(Number);
+    const difference = tag.slice(1).split('.').map((v,i) => Number(v) - current[i]).find(n => n !== 0);
+    updateStatus.textContent = difference > 0 ? tag + ' available. Run scripts/Update-Aside.ps1, then reload the extension.' : 'No newer release. Installed: ' + installedVersion;
+  } catch { updateStatus.textContent = 'Could not check GitHub. Try again later or open Releases.'; }
+  finally { updateButton.disabled = false; }
+};

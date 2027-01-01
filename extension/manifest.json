@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tweaks for Aside",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Unofficial tweaks for Aside. Search, float a tab rail, and choose where new tabs open. Customize typography, colors and controls.",
   "permissions": [
     "activeTab",
