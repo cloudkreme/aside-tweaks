@@ -1,41 +1,43 @@
 # <img src="icon48.png" width="30" height="30" alt=""> Tweaks for Aside
 
-A command bar, floating tab rail, and 61 settings for the Aside browser. Search your tabs, history, or the web without opening a blank tab first.
+I missed hitting **Ctrl+T** in Arc and Zen, typing what I wanted, and only opening a tab once I hit Enter. So I tried to bring that back to Aside. If you miss it too, give this a shot.
 
-> [!WARNING]
-> I made this for myself. It's entirely vibecoded, and **I won't be maintaining it**. Don't expect updates, support, security patches, or fixes when Aside changes. It's unofficial, comes with no warranty, and has access to your tabs and browsing history. Review the code and permissions before installing. **Use at your own risk.**
+There's also a floating tab bar, mostly because I wanted something smaller that would get out of the way. It sits over the page and leaves Aside's own sidebar alone.
 
-## Install
+> I made this for myself. It's entirely vibecoded and **I won't be maintaining it**. If an Aside update breaks it, assume it'll stay broken. Have a look at the code before you install it and use it at your own risk.
 
-**[Download Tweaks for Aside (.zip)](https://github.com/cloudkreme/tweaks-for-aside/archive/refs/heads/main.zip)** · No Git, terminal, or build tools required.
+## Try it
 
-1. Extract the ZIP somewhere permanent. Keep the extracted folder there while the extension is installed.
-2. Open `chrome://extensions` in Aside and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the extracted `tweaks-for-aside-main` folder containing `manifest.json`. Don't select the ZIP itself.
+**[Download the ZIP](https://github.com/cloudkreme/tweaks-for-aside/archive/refs/heads/main.zip)** and extract it somewhere you won't delete it. In Aside, go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the folder with `manifest.json` in it.
 
-On a regular website, press **Ctrl+Shift+Y** to try it. To uninstall, open `chrome://extensions`, click **Remove**, then refresh open tabs.
+On a regular website, press **Ctrl+Shift+Y**. Type a search or a URL and hit **Enter** for a new tab, or **Shift+Enter** to stay in the current one. Use the arrow keys to pick an open tab, a page from your history, or a Google suggestion. **Esc** closes the bar. On pages that block extensions, try clicking the toolbar icon instead.
 
-![Tweaks for Aside settings showing tab placement, sorting, and tab controls](settings.jpg)
+**Alt+Shift+S** toggles the floating tabs. Right-click the extension icon and open **Options** to change the size, colors, tab order, or which buttons show up. There's a JSON editor in there too.
 
-## Using Tweaks
+![Tab settings in Tweaks for Aside](settings.jpg)
 
-| Action | Shortcut |
-| --- | --- |
-| Open the command bar | Ctrl+Shift+Y |
-| Toggle floating tabs | Alt+Shift+S |
-| Open a search or URL in a new tab | Enter |
-| Open in the current tab | Shift+Enter |
-| Select a result or complete a Google suggestion | Arrow keys or Tab |
-| Dismiss | Esc |
+## Getting Ctrl+T back
 
-Right-click the extension icon and choose **Options** to adjust the layout, colors, tab order, and search sources. Use **Advanced JSON** for text settings or **Data & access** to back up your preferences. Only import settings you trust.
+Try assigning **Ctrl+T** to **Tweaks for Aside → Open command bar** at `chrome://extensions/shortcuts`. If it works, you're done. Aside's own **Search tabs** is a different command and won't do a web search when you hit Enter.
 
-Change shortcuts or assign **Previous tab** and **Copy URL** at `chrome://extensions/shortcuts`. Some shortcuts, including Ctrl+T, may be reserved. On protected pages, click the toolbar icon for the compact popup. The floating rail overlays websites; it doesn't replace Aside's native sidebar or AI chat.
+If Aside keeps opening a blank tab, here's what to do on **64-bit Windows (x64)**:
 
-## Privacy
+1. Assign **Ctrl+.** (Ctrl and the period key) to **Open command bar** instead. Try it on a website first. Make sure **Search tabs** isn't using either shortcut.
+2. Open [aside-palette.wh.cpp](./aside-palette.wh.cpp) and copy the whole file. In [Windhawk](https://windhawk.net/), choose **Create a new mod**, replace the template, compile and enable it.
+3. **Left Ctrl+T** now sends **Ctrl+.**. **Right Ctrl+T** still opens a blank tab by default. If you use a different shortcut, it needs to match the target in the mod's settings.
 
-- **Local:** Preferences are stored in the browser. Tab, history, and favicon access powers local results and site icons. The extension doesn't send your history list to Google.
-- **Google autocomplete is on by default.** Partial searches go to `suggestqueries.google.com` without cookies. Disable it in **Options > Search sources**. Your chosen search provider receives submitted queries.
-- **Page access:** Active tab and scripting permissions display the overlay. Optional edge hover needs ongoing website access. Avoid typing sensitive information into page overlays.
+## Changing the font
 
-Independent project. Not affiliated with or endorsed by Aside.
+For the command bar and floating tabs, go to **Options → Appearance → Font**. That's all you need.
+
+For Aside's own Windows menus and tabs, I included a second optional Windhawk mod: [aside-inter.wh.cpp](./aside-inter.wh.cpp). Install [Inter](https://rsms.me/inter/) or pick another font you already have. Create a **separate** mod in Windhawk the same way as above. Set **Installed font family** to the exact Windows family name, save, then fully quit and reopen Aside. No need to recompile when you change fonts.
+
+It replaces Segoe UI in parts of Aside's native interface, not websites or the entire AI chat. Both mods are optional and run inside Aside on Windows x64. To undo either one, disable it in Windhawk and restart Aside. Removing the extension alone won't disable the mods.
+
+## A note on privacy
+
+Tweaks stores preferences locally and uses your tabs, history, and site icons to show results. **Google autocomplete is on by default**. It sends partial searches to `suggestqueries.google.com` as you type, not your history list. You can turn it off under **Options → Search sources**. Submitted searches go to your chosen provider.
+
+The bar runs on top of the current page, so don't type anything sensitive into it. Edge hover is optional and needs ongoing access to websites. To uninstall the extension, remove it at `chrome://extensions` and refresh your tabs.
+
+Unofficial. Not affiliated with Aside, Arc, or Zen.
