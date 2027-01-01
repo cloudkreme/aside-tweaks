@@ -65,6 +65,14 @@ In [Windhawk](https://windhawk.net/), choose **Create a new mod**, replace the t
 
 To undo both changes, disable the mod and restart Aside. Removing the extension doesn't disable Windhawk.
 
+### Hide Aside Vault from the Extensions menu
+
+[This separate mod](./windhawk/hide-aside-vault.wh.cpp) removes the **Aside Vault** row from the Extensions menu, with no gap left behind. Aside's menu already skips its own Ask Aside agent, and the mod makes that same check skip Vault. It doesn't remove or disable Vault, and it leaves your other extensions alone.
+
+Add it in Windhawk as a new mod, the same way as above, then reopen the Extensions menu. Turn it off to bring the row back.
+
+The method was tested on Aside 2.0.2653.51 (x64). It searches for the check instead of using a fixed address. If an update changes that code, the mod should log `Menu check not found` and do nothing. Turn it off if Aside misbehaves after an update.
+
 ## Inter in Settings (Experimental)
 
 If menus use Inter but `chrome://settings` still shows Tahoma, [Aside-Inter.ps1](./scripts/Aside-Inter.ps1) changes the font list shared by Settings and some other internal pages. Neither the extension nor Windhawk runs this script.
