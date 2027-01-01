@@ -1,89 +1,77 @@
 # <img src="extension/icon48.png" width="30" height="30" alt=""> Tweaks for Aside
 
-I missed how **Ctrl+T** worked in Arc and Zen. I wanted to type first and open a tab only when I hit **Enter**. So I built a command bar for Aside, along with a floating tab bar that leaves the sidebar alone.
+I missed how **Ctrl+T** worked in Arc and Zen: type first, and open a tab only when you hit **Enter**. This adds that command bar to Aside, plus some native tweaks.
 
-> **Before you install:** I made this for myself and have only tested it on **Windows**. It's entirely vibecoded, and **I won't be maintaining it**. If an Aside update breaks something, it may stay broken. Read the code and use it at your own risk, especially on other operating systems. The Windhawk mod and PowerShell patch require Windows.
+**Made for Aside 2.0.2653.51 (Chromium 160) on Windows x64.** Other versions are untested.
+
+> **Disclaimer:** I no longer use Aside, so **this project is not maintained** and the repository is archived (read-only). It's entirely vibecoded and was only ever used on my own Windows PC. If an Aside update breaks something, it will stay broken. Read the code and use it at your own risk. Unofficial, and not affiliated with Aside, Arc or Zen.
+
+![Settings page with live preview](extension/settings.jpg)
+
+## What's in it
+
+| Part | What it does |
+| --- | --- |
+| **Extension** | Command bar for open tabs, history and search, with a settings page and live preview |
+| **Windhawk mod** (optional) | Ctrl+T redirect, Alt-click Peek, native UI font, smaller or larger interface, faster animations, quit on close, no gap above an auto-hide taskbar, hide Vault from the Extensions menu |
+| **Scripts** (optional) | Inter in Aside's own screens, and native text size |
 
 ## Install the extension
 
-1. [Download the full release](https://github.com/cloudkreme/tweaks-for-aside/releases/latest/download/Tweaks-for-Aside-Full.zip) and extract it somewhere permanent. It includes the extension, updater, and optional Windows tools. See [all release downloads](https://github.com/cloudkreme/tweaks-for-aside/releases/latest) for individual files.
-2. Open `chrome://extensions` in Aside and turn on **Developer mode**.
-3. Click **Load unpacked** and select the **`extension`** folder inside the extracted project, not the project folder itself.
-4. On a regular website, press **Ctrl+Shift+Y** and type a search or URL. If the page blocks extensions, try the toolbar icon.
+1. [Download the full release](https://github.com/cloudkreme/tweaks-for-aside/releases/latest/download/Tweaks-for-Aside-Full.zip) and extract it somewhere permanent.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select the **`extension`** folder.
+3. Open `chrome://extensions/shortcuts` and assign **Ctrl+.** to **Open command bar**.
 
-That's all you need for the command bar and floating tabs. Windhawk and the Settings patch are optional.
+Upgrading from an older copy: replace the files in your existing folder and click **Reload**. Keeping the same folder keeps your settings.
 
-## Update the extension
+| Key | Action |
+| --- | --- |
+| **Up / Down** | Choose a result |
+| **Enter** | Open in a new tab |
+| **Shift+Enter** | Open in the current tab |
+| **Tab** | Complete a Google suggestion |
+| **Esc** | Close |
 
-**Extension only:** [Download the smaller ZIP](https://github.com/cloudkreme/tweaks-for-aside/releases/latest/download/Tweaks-for-Aside.zip), extract it into a permanent folder, and load that folder directly. The updater is [available separately](https://github.com/cloudkreme/tweaks-for-aside/releases/latest/download/Update-Aside.ps1).
+Extensions can't draw on `aside://` or `chrome://` pages. There, the shortcut opens a normal new tab and shows a short notification.
 
-**First time upgrading from an older copy?** Download the full release above. Copy the contents of `extension/` into your existing unpacked folder, then click **Reload** at `chrome://extensions`. Keep the same folder to preserve the extension ID and preferences. Keep the new `scripts/` folder too.
+Click the extension icon to open the settings.
 
-In **Options → Data & access**, click **Check for updates**. This contacts GitHub only on request. It checks stable [Releases](https://github.com/cloudkreme/tweaks-for-aside/releases), not commits on main. If the check fails, open the Releases page directly.
+## Windhawk mod
 
-To install a newer release, open PowerShell in the extracted project folder and run [the updater](scripts/Update-Aside.ps1):
+In [Windhawk](https://windhawk.net/), choose **Create a new mod**, replace the template with [tweaks-for-aside.wh.cpp](windhawk/tweaks-for-aside.wh.cpp), compile and enable it. Then quit Aside with `chrome://quit` and reopen it. Do the same after changing a setting. Disable the older Command Bar, UI Font and Hide Aside Vault mods first.
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| Redirect Ctrl+T | On | Right Ctrl+T still opens a normal new tab |
+| Alt-click opens Peek | On | Replaces Alt-click download |
+| Interface size | 100% | Below 100 also shrinks web pages. At 90, set page zoom to 110% to compensate |
+| Fix left-edge hover | On | Below 100%, Aside's tab bar autohide stops working. This restores it. Aside must be focused on some setups |
+| Closing the last window quits completely | Off | Asks first, after the window closes. Stops agent tasks and downloads |
+| Animation length | 40% | Lower is faster. 100 is normal |
+| Remove the taskbar gap | On | For auto-hide taskbars |
+| Hide Aside Vault | Off | Only hides the menu row |
+| Replace the native UI font | On | Needs [Inter](https://rsms.me/inter/) or another installed font |
+
+**Limits:** the floating tab bar is drawn inside Aside's window, so its position, height and corners can't be changed, and Aside's own hover delay stays.
+
+## Scripts
+
+Quit Aside with `chrome://quit` first, then run these in an **administrator** PowerShell from the extracted folder. They edit files under `C:\Program Files\Aside`, so run them again after an Aside update.
 
 ~~~powershell
-.\scripts\Update-Aside.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Aside-Inter-Chat.ps1
 ~~~
 
-It targets the adjacent `extension/` folder. For a different install, add `-ExtensionPath "C:\path\to\extension"`. Add `-CheckOnly` to check without installing. Review the version and destination before typing **YES**. No administrator access required.
+| Script | Changes | Undo |
+| --- | --- | --- |
+| `Aside-Inter-Chat.ps1` | Inter in the AI chat, Settings window, new tab and mini popup | `-Undo` |
+| `Aside-Inter.ps1` | Inter in `chrome://settings`. Only for 2.0.2653.51, English (US) | `-Undo` |
+| `Aside-TextSize.ps1` | Native text size, for example `-Percent 90` | `-Percent 100` |
 
-The updater checks the ZIP against GitHub's SHA-256 digest, backs up the files beside the extension folder, and replaces the extension in place. This overwrites local code edits. Click **Reload** at `chrome://extensions` and refresh open tabs. To roll back, copy the backup contents over the same folder and reload. Windhawk and the Settings patch are never updated by this script.
-
-**Release format:** A stable `vX.Y.Z` tag with a `Tweaks-for-Aside.zip` asset containing the 12 extension files at the ZIP root, including the matching manifest. GitHub's automatic source archives aren't update packages.
-
-## Everyday shortcuts
-
-| Shortcut | Action |
-| --- | --- |
-| **Ctrl+Shift+Y** | Open the command bar |
-| **Up / Down** | Choose an open tab, history result, or search suggestion |
-| **Enter** | Open a search or URL in a new tab |
-| **Shift+Enter** | Use the current tab instead |
-| **Esc** | Close the command bar |
-| **Alt+Shift+S** | Show or hide the floating tabs |
-
-Right-click the extension icon and choose **Options** to change colors, size, tab order, and buttons. **Appearance → Font** changes the command bar and floating tabs. There's also a JSON editor.
-
-![Tab settings in Tweaks for Aside](extension/settings.jpg)
-
-## Get Ctrl+T back
-
-First, open `chrome://extensions/shortcuts` and assign **Ctrl+T** to **Tweaks for Aside → Open command bar**. If it works, you're done. Aside's **Search tabs** is a different command.
-
-If Aside still opens a blank tab, assign **Ctrl+.** to **Open command bar** instead. Make sure **Search tabs** isn't using either shortcut. Test **Ctrl+.** on a website before installing the mod below.
-
-## Windhawk (optional)
-
-The [combined mod](./windhawk/tweaks-for-aside.wh.cpp) handles shortcuts, native fonts, and hiding Aside Vault independently on x64. If you used **Aside Command Bar** or **Aside UI Font**, disable those mods first. Their settings don't transfer automatically.
-
-In [Windhawk](https://windhawk.net/), choose **Create a new mod**, replace the template with the entire linked file, then compile and enable it once.
-
-- **Redirect Ctrl+T** (on by default): Left Ctrl+T sends **Ctrl+.** and Right Ctrl+T opens a normal new tab. If you chose another shortcut, match it under **Target shortcut**. Turn this off if you only want the font change.
-- **Replace the native UI font** (off by default): Install [Inter](https://rsms.me/inter/) or use another installed font. Enable this option, set **Installed font family** to the exact family name, save, and fully restart Aside. This affects native menus and tabs, not websites or the entire AI chat.
-- **Hide Aside Vault in the Extensions menu** (off by default): Removes the Vault row with no gap, without removing or disabling Vault. Save, then reopen the menu. Tested as a standalone patch on Aside 2.0.2653.51. If an update changes the code it looks for, it should log `Menu check not found` and do nothing. Turn it off if Aside misbehaves after an update.
-
-If you added the separate Hide Aside Vault mod, disable it first.
-
-To undo these changes, disable the mod and restart Aside. Removing the extension doesn't disable Windhawk.
-
-## Inter in Settings (Experimental)
-
-If menus use Inter but `chrome://settings` still shows Tahoma, [Aside-Inter.ps1](./scripts/Aside-Inter.ps1) changes the font list shared by Settings and some other internal pages. Neither the extension nor Windhawk runs this script.
-
-**Only for Aside 2.0.2653.51, English (US), installed under `C:\Program Files\Aside`.** It modifies the installed `en-US.pak` for everyone using that installation. It checks the original file's SHA-256 and saves a backup beside it. Install and undo were tested on a copy, not verified on a live installation. Updates may overwrite the change. Don't force it onto another build.
-
-1. Install [Inter](https://rsms.me/inter/), check your build at `chrome://version`, and review the script before running it as administrator.
-2. Fully quit Aside, including the tray icon. Open PowerShell as administrator in the folder containing the script.
-3. Run `.\Aside-Inter.ps1`, then reopen Settings. If Windows blocks the unsigned script, follow your device's script policy.
-
-**Undo:** Quit Aside again and run `.\Aside-Inter.ps1 -Undo` from the same elevated PowerShell folder. Keep the `.before-inter` backup in place until then. Disabling Windhawk or removing the extension won't undo this patch.
+`Aside-Inter.ps1` and `Aside-TextSize.ps1` edit the same file. Run `Aside-Inter.ps1` first. To undo both, run `Aside-TextSize.ps1 -Percent 100`, then `Aside-Inter.ps1 -Undo`; if it reports an unexpected file, restore `Locales\en-US.pak` from the `.before-inter` copy.
 
 ## Privacy and removal
 
-Tweaks stores preferences locally and uses your tabs, history, and site icons to show results. **Google autocomplete is on by default**. It sends partial searches to `suggestqueries.google.com` as you type, not your history list. You can turn it off under **Options → Search sources**. Submitted searches go to your chosen provider.
+Settings stay on your computer. **Google suggestions are on by default** and send what you type to `suggestqueries.google.com`. Turn them off in the settings.
 
-The bar runs on top of the current page, so don't type anything sensitive into it. Edge hover is optional and needs ongoing access to websites. To uninstall the extension, remove it at `chrome://extensions` and refresh your tabs.
-
-Unofficial. Not affiliated with Aside, Arc, or Zen.
+To remove everything, undo the scripts, disable the Windhawk mod, and remove the extension at `chrome://extensions`.
